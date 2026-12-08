@@ -143,8 +143,8 @@ canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;b
 /* final */
 .cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;max-height:62vh;overflow:auto;padding:14px 10px}
 .chip{font:inherit;font-size:19px;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--line);
-  border-radius:99px;padding:13px 22px;cursor:pointer;transition:transform .25s,opacity .25s;
-  animation:drift var(--t,3s) ease-in-out var(--dl,0s) infinite alternate}
+  border-radius:99px;padding:13px 22px;cursor:pointer;transition:transform .25s,opacity .25s}
+.chip.mv{animation:drift var(--t,3s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
 @keyframes drift{from{transform:translate(calc(var(--x,6px)*-1),calc(var(--y,5px)*-1)) rotate(calc(var(--r,3deg)*-1))}
   to{transform:translate(var(--x,6px),var(--y,5px)) rotate(var(--r,3deg))}}
 .chip:hover{background:#fff0f4;border-color:var(--pink2);animation-play-state:paused}
@@ -560,6 +560,12 @@ function finalGame() {
     $('#left').textContent = --left;
   };
   skipFn = reward;
+  // двигаются только те ответы, что сейчас видны в списке — остальные стоят, чтобы страница не тормозила
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mv', e.isIntersecting)), { root: $('#cloud'), rootMargin: '60px' });
+    document.querySelectorAll('.chip').forEach(c => io.observe(c));
+    cleanup = () => io.disconnect();
+  } else document.querySelectorAll('.chip').forEach(c => c.classList.add('mv'));
 }
 
 /* ---------- награда ---------- */
