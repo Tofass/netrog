@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аян, насколько хорошо ты меня знаешь?</title>
+<meta name="description" content="Маленький тест только для тебя.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ec2f6f' d='M16 28S3 20 3 11a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&family=Playfair+Display:ital,wght@0,800;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fde8eb; --card:#fffafb; --line:#f6d3dc; --ink:#3a1326; --muted:#8a5a6c;
+  --pink:#ec2f6f; --pink2:#ff5c93; --rose:#c2185b; --ok:#1f9d6b; --bad:#d9304f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(620px 520px at 8% 8%,#ffc2cf99,transparent 70%),
+    radial-gradient(720px 600px at 92% 18%,#ffd9c999,transparent 70%),
+    radial-gradient(820px 620px at 82% 96%,#ffb3c699,transparent 70%),
+    radial-gradient(620px 520px at 12% 92%,#ffd0dc,transparent 70%),var(--bg);
+  background-attachment:fixed;
+  display:flex;align-items:center;justify-content:center;padding:28px 16px;
+}
+.bgh{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bgh i{position:absolute;font-style:normal;line-height:1}
+h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:800;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5.4vw,44px)}
+h2{font-size:clamp(23px,3.8vw,32px)}
+p{line-height:1.55;margin:0}
+#app{width:100%;max-width:600px;position:relative;z-index:1}
+#app.mid{max-width:860px}
+#app.wide{max-width:1100px}
+.card{background:var(--card);border:1px solid #fff;border-radius:30px;padding:clamp(24px,4.5vw,44px);
+  box-shadow:0 34px 70px -30px #d9486f66,0 2px 0 #fff inset;text-align:center;position:relative;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stack>*+*{margin-top:18px}
+.tag{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);margin-bottom:10px}
+.muted{color:var(--muted)}
+.script{font-family:Caveat,cursive;font-weight:700;font-size:28px;color:#d05a80;display:block;transform:rotate(-5deg);margin:0 0 -4px -40%;line-height:1}
+@media (max-width:520px){.script{margin-left:-20%}}
+.made{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:12px;color:#c9a3b0;margin-top:26px}
+.ava{width:116px;height:116px;margin:0 auto;position:relative}
+.ava img{width:100%;height:100%;object-fit:cover;object-position:center 28%;border-radius:28px;border:4px solid #f2c9ad;
+  box-shadow:0 14px 26px -12px #b9506f88;display:block;background:#f7dfe4}
+.ava i{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--pink));
+  color:#fff;font-style:normal;display:grid;place-items:center;font-size:16px;border:3px solid #fff}
+.btn{font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff4f8b,#e0246a);border:0;border-radius:99px;
+  padding:16px 46px;font-size:17px;cursor:pointer;box-shadow:0 16px 28px -12px #e0246aaa;transition:transform .12s,filter .12s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:#fff;color:var(--muted);border:1.5px solid var(--line);box-shadow:none}
+:focus-visible{outline:3px solid #7a3cff;outline-offset:3px}
+.rules{list-style:none;padding:0;margin:0 auto;display:grid;gap:10px;text-align:left;max-width:420px}
+.rules li{display:flex;gap:12px;align-items:flex-start;color:var(--muted)}
+.rules b{color:var(--ink)}
+.rules span{flex:none;width:28px;height:28px;border-radius:50%;background:#ffe3ea;color:var(--rose);font-weight:800;display:grid;place-items:center;font-size:14px}
+
+/* quiz */
+.bar{height:8px;background:#fbdfe6;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fb0,var(--pink));border-radius:99px;transition:width .35s}
+.qhead{font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.04em}
+.opts{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{font:inherit;font-weight:600;font-size:16.5px;color:var(--ink);background:#fff;
+  border:1.5px solid var(--line);border-radius:18px;padding:16px 14px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.opt:hover{background:#fff0f4;border-color:var(--pink2);transform:translateY(-2px)}
+.opt.ok{background:#e4f7ee;border-color:var(--ok)}
+.opt.bad{background:#ffe3e8;border-color:var(--bad);animation:shake .35s}
+.opts.lock .opt{pointer-events:none}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* photo pop-up */
+.snap{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:#3a132666;backdrop-filter:blur(4px);cursor:pointer;animation:fade .2s}
+.snap figure{margin:0;background:#fff;padding:12px 12px 10px;border-radius:6px;box-shadow:0 30px 60px -20px #3a1326aa;
+  transform:rotate(var(--r,-2deg));animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+.snap img{display:block;width:min(76vw,400px);height:min(56vh,440px);object-fit:cover;object-position:center 30%;border-radius:3px;background:#f7dfe4}
+.snap figcaption{font-family:Caveat,cursive;font-weight:700;font-size:30px;color:var(--ink);padding-top:8px;text-align:center}
+.snap small{color:#fff;font-weight:600;opacity:.85}
+@keyframes pop{from{transform:scale(.6) rotate(0);opacity:0}to{transform:scale(1) rotate(var(--r,-2deg));opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* q31 */
+.love{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:6px}
+.btn.yes{font-size:24px;padding:22px 76px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 16px 28px -12px #e0246aaa,0 0 0 0 #ff5c9388}70%{box-shadow:0 16px 28px -12px #e0246aaa,0 0 0 22px #ff5c9300}100%{box-shadow:0 16px 28px -12px #e0246aaa,0 0 0 0 #ff5c9300}}
+.btn.no{background:transparent;color:#d9b9c4;border:1px solid #f3dfe5;font-size:12px;padding:7px 14px;font-weight:600;box-shadow:none}
+.btn.no:hover{filter:none;transform:none;color:#b98a9a}
+
+/* 404 */
+.e404{position:fixed;inset:0;background:#fff;color:#222;font-family:"Segoe UI",Arial,sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;text-align:left}
+.e404 div{max-width:560px}
+.e404 h1{font-family:inherit;font-weight:400;font-size:96px;color:#555;margin:0;letter-spacing:0}
+.e404 h3{font-weight:600;font-size:22px;margin:6px 0 14px}
+.e404 p{color:#555;font-size:15px}
+.e404 code{display:block;margin:18px 0;color:#888;font-size:13px}
+.e404 button{font:inherit;background:#1a73e8;color:#fff;border:0;border-radius:4px;padding:10px 18px;cursor:pointer}
+
+/* prove */
+.prove{position:fixed;inset:0;display:grid;place-items:center;background:#3a1326f4;z-index:40;animation:fade .25s}
+.prove b{font-family:"Playfair Display",serif;font-size:clamp(54px,14vw,160px);color:#ff7aa8;
+  animation:slam .5s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 60px #ff5c9388}
+@keyframes slam{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* maze */
+.mazewrap{position:relative;border-radius:20px;overflow:hidden;border:4px solid #f2c9ad;line-height:0;box-shadow:0 14px 26px -14px #b9506f88}
+canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;background:#3a1326}
+.mazewrap.hit{animation:shake .35s;border-color:var(--bad)}
+.status{min-height:26px;font-weight:800}
+.status.bad{color:var(--bad)} .status.ok{color:var(--ok)}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:34px;height:8px;border-radius:99px;background:#fbdfe6}
+.dots i.on{background:var(--ok)} .dots i.cur{background:var(--pink)}
+.touchnote{display:none;font-size:14px;background:#fff0f4;border-radius:12px;padding:10px 12px}
+@media (pointer:coarse){.touchnote{display:block}}
+
+/* hangman */
+.hang{display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:center;text-align:left}
+@media (max-width:640px){.hang{grid-template-columns:1fr}.hang svg{max-width:160px;margin:0 auto}}
+.hang svg{width:100%;height:auto;display:block}
+.bone{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none;opacity:.09;transition:opacity .4s}
+.bone.on{opacity:1}
+.word{display:flex;gap:8px;flex-wrap:wrap}
+.word span{width:44px;height:54px;border-bottom:4px solid var(--pink2);display:grid;place-items:center;
+  font-family:"Playfair Display",serif;font-size:28px;font-weight:800}
+@media (max-width:420px){.word span{width:34px;height:46px;font-size:21px}}
+.keys{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+@media (max-width:640px){.keys{grid-template-columns:repeat(8,1fr)}}
+.key{font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);
+  border-radius:10px;padding:9px 0;cursor:pointer}
+.key:hover:not(:disabled){background:#fff0f4;border-color:var(--pink2)}
+.key:disabled{cursor:default;opacity:.4}
+.key.hitk{background:#e4f7ee;border-color:var(--ok);opacity:1}
+.key.miss{background:#ffe3e8;border-color:var(--bad)}
+.lives{font-weight:800}
+
+/* final */
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 14px;max-height:62vh;overflow:auto;padding:14px 10px}
+.chip{font:inherit;font-size:19px;font-weight:700;color:var(--ink);background:#fff;border:1.5px solid var(--line);
+  border-radius:99px;padding:13px 22px;cursor:pointer;transition:transform .25s,opacity .25s;
+  animation:drift var(--t,3s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes drift{from{transform:translate(calc(var(--x,6px)*-1),calc(var(--y,5px)*-1)) rotate(calc(var(--r,3deg)*-1))}
+  to{transform:translate(var(--x,6px),var(--y,5px)) rotate(var(--r,3deg))}}
+.chip:hover{background:#fff0f4;border-color:var(--pink2);animation-play-state:paused}
+.chip.gone{animation:none;transform:scale(.2) rotate(20deg);opacity:0;pointer-events:none}
+@media (max-width:520px){.chip{font-size:17px;padding:11px 18px}}
+
+/* reward */
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;color:var(--pink2);animation:float linear infinite}
+@keyframes float{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.collage{display:flex;justify-content:center;padding:6px 0 2px}
+.collage img{width:23%;max-width:130px;aspect-ratio:3/4;object-fit:cover;object-position:center 28%;background:#fff;
+  border:6px solid #fff;border-bottom-width:16px;border-radius:4px;box-shadow:0 14px 24px -12px #3a132688;margin:0 -8px}
+.collage img:nth-child(1){transform:rotate(-7deg)} .collage img:nth-child(2){transform:rotate(3deg) translateY(-8px)}
+.collage img:nth-child(3){transform:rotate(-2deg) translateY(4px)} .collage img:nth-child(4){transform:rotate(6deg)}
+.coupon{display:grid;grid-template-columns:1fr auto;text-align:left;color:#3a1326;border-radius:18px;overflow:hidden;
+  background:linear-gradient(135deg,#ffe1ea,#ff9dba);box-shadow:0 20px 40px -22px #e0246a;transform:rotate(-1.5deg)}
+.coupon .main{padding:22px 24px}
+.coupon small{font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:11px;opacity:.7}
+.coupon b{display:block;font-family:"Playfair Display",serif;font-size:clamp(22px,4.4vw,34px);line-height:1.1;margin:6px 0 12px}
+.coupon dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.coupon dt{opacity:.65} .coupon dd{margin:0;font-weight:800}
+.coupon .stub{border-left:3px dashed #3a132655;padding:18px 16px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:12px;writing-mode:vertical-rl;letter-spacing:.12em}
+.coupon .fine{margin-top:12px;font-size:11.5px;opacity:.7;line-height:1.4}
+/* admin */
+#adm{position:fixed;left:8px;bottom:8px;z-index:60;display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100vw - 16px);font-size:12px}
+#adm b{background:var(--ink);color:#fff;border-radius:6px;padding:4px 8px}
+#adm button{font:inherit;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer}
+#adm button[data-a=skip]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#adm .lock{width:22px;height:22px;padding:0;border:0;background:transparent;color:#e9b9c6;opacity:.5}
+#adm form{display:flex;gap:4px}
+#adm input{font:inherit;width:110px;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bgh" id="bgh" aria-hidden="true"></div>
+<main id="app"></main>
+<script>
+/* ============ НАСТРОЙКИ — можно менять ============ */
+// Первый вариант в списке — правильный. На экране варианты перемешиваются.
+const QUESTIONS = [
+  ['Моя любимая еда?', ['Шашлык / мясо','Пицца','Бургер','Суши и роллы']],
+  ['Что я пью чаще всего?', ['Чай','Кофе','Энергетик','Колу / газировку']],
+  ['Свободный вечер, никаких дел. Чем я займусь?', ['Буду играть','Посмотрю фильм или сериал','Пойду гулять с друзьями','Пойду в зал']],
+  ['Моё любимое время года?', ['Весна','Лето','Осень','Зима']],
+  ['В какие игры я залипаю больше всего?', ['MOBA / стратегии','Шутеры','Футбол и гонки','Сюжетные с открытым миром']],
+  ['Какую музыку я слушаю?', ['Всё подряд','Рэп / хип-хоп','Поп','Рок']],
+  ['Какой фильм я выберу на вечер?', ['Боевик / экшен','Комедию','Ужасы / триллер','Фантастику']],
+  ['Я сова или жаворонок?', ['Жаворонок','Сова','Сплю при любой возможности','Вообще не сплю']],
+  ['Мой любимый цвет?', ['Синий','Чёрный','Красный','Зелёный']],
+  ['Моя любимая сладость?', ['Торт / выпечка','Шоколад','Мороженое','Я не люблю сладкое']],
+  ['Идеальный отдых для меня — это…', ['Море и пляж','Горы и природа','Новый город','Дома на диване']],
+  ['Когда я самый злой?', ['Когда голодный','Когда кто-то опаздывает','Когда меня будят','Когда мне отвечают «ок»']],
+  ['Мой любимый вид спорта?', ['Единоборства','Футбол','Баскетбол / волейбол','Качалка']],
+  ['Кошки или собаки?', ['Кошки','Собаки','И те, и другие','Никого не надо']],
+  ['Что я закажу в фастфуде?', ['Бургер с картошкой','Шаурму / донер','Крылышки / наггетсы','Пиццу']],
+  ['Как я пью чай?', ['С сахаром','Без сахара','С лимоном','Только со сладостями вприкуску']],
+  ['Мой стиль одежды?', ['Спортивный','Классика','Джинсы и футболка','Что первое нашёл']],
+  ['Что я выберу на завтрак?', ['Яичницу / омлет','Бутерброды','Кашу','Только чай']],
+  ['Чего я боюсь больше всего?', ['Высоты','Насекомых и пауков','Стоматолога и уколов','Ничего не боюсь']],
+  ['В каком приложении я зависаю больше всего?', ['TikTok / Reels','YouTube','Telegram','Instagram (лента)']],
+  ['Какое свидание для меня идеальное?', ['Долгая прогулка','Вкусно поесть вдвоём','Кино','Дома с фильмом и едой']],
+  ['Что мне больше всего нравится в тебе?', ['Всё сразу','Улыбка','Глаза','Характер']],
+  ['Какая у меня суперспособность?', ['Заснуть где угодно','Съесть больше всех','Рассмешить кого угодно','Всё забывать']],
+  ['Как я веду себя, когда болею?', ['Делаю вид, что здоров','Умираю от 37,2','Сплю сутками','Требую заботы и внимания']],
+  ['На что я потрачу внезапные деньги?', ['На еду','На технику','На путешествие','На одежду и кроссовки']],
+  ['Моя роль в MOBA-играх?', ['Танк / боец','Керри / стрелок','Мид / маг','Саппорт']],
+  ['Что я выберу из фруктов и ягод?', ['Мандарины','Арбуз','Клубнику','Бананы']],
+  ['Как я обычно отвечаю на сообщения?', ['Через час (или три)','Сразу же','Голосовыми','Стикерами и мемами']],
+  ['Чем я занимаюсь в дороге?', ['Листаю телефон','Сплю','Слушаю музыку','Смотрю в окно и думаю']],
+  ['Что для меня самое главное в отношениях?', ['Доверие','Забота','Смех и лёгкость','Чтобы вкусно кормили']],
+];
+const NAME = 'Аян';
+// Пароль админки (кнопка-точка в левом нижнем углу): даёт кнопку «Пропустить» и переходы по этапам.
+const ADMIN_PASSWORD = 'ayan-admin';
+const HANGMAN_QUESTION = 'Что в моей поездке было лучше всего?';
+const HANGMAN_WORD = 'ВСТРЕЧА';
+const HANGMAN_LIVES = 5;
+const NO_LIMIT = 3;            // сколько раз можно ответить «нет» на вопрос 31, прежде чем тест начнётся заново
+const FINAL_COUNT = 1000;
+const COUPON_TITLE = 'Купон на одно любое желание';
+const COUPON_FINE = 'Отказ не принимается. Отговорки «потом» и «я устал» не действуют. Чтобы активировать — покажи этот экран парню.';
+// Фото: всплывают после правильных ответов и пройденных уровней (в случайном порядке, без повторов подряд).
+const PHOTOS = Array.from({ length: 38 }, (_, i) => `photos/${i + 1}.${i + 1 === 32 ? 'png' : 'webp'}`);
+const PHOTO_INTRO = 'photos/8.webp', PHOTO_FAIL = 'photos/3.webp', PHOTO_Q31 = 'photos/12.webp', PHOTO_SURE = 'photos/10.webp';
+const PHOTOS_REWARD = ['photos/8.webp', 'photos/10.webp', 'photos/12.webp', 'photos/3.webp'];
+// Фото с постоянных экранов в открытках не участвуют, чтобы не повторяться.
+const DECK_PHOTOS = PHOTOS.filter(p => ![PHOTO_INTRO, PHOTO_FAIL, PHOTO_Q31, PHOTO_SURE].includes(p));
+const PHOTO_MS = 1600;        // сколько висит фото после правильного ответа
+const PHOTO_LEVEL_MS = 2400;  // после пройденного уровня
+/* ================================================= */
+
+const app = document.getElementById('app');
+const $ = (s, r = document) => r.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.random() * a.length | 0];
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let timers = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+let cleanup = null, skipFn = null;
+function screen(html, size) {
+  timers.forEach(clearTimeout); timers = [];
+  if (cleanup) { cleanup(); cleanup = null; }
+  skipFn = null;
+  document.querySelectorAll('.e404,.prove,.hearts,.snap').forEach(e => e.remove());
+  app.className = size || '';
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+const ava = src => `<div class="ava"><img src="${src}" alt=""><i>♥</i></div>`;
+const MADE = '<p class="made">сделано с огромной любовью</p>';
+
+/* фон с сердечками */
+$('#bgh').innerHTML = Array.from({ length: 26 }, () => {
+  const s = 18 + Math.random() * 90;
+  return `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${s}px;color:${pick(['#ff8fb0', '#ffb3c6', '#ff6f9c', '#fff'])};opacity:${(.12 + Math.random() * .3).toFixed(2)};filter:blur(${s > 60 ? 3 : Math.random() * 1.5}px);transform:rotate(${Math.random() * 50 - 25}deg)">♥</i>`;
+}).join('');
+
+/* фото-открытка */
+PHOTOS.forEach(p => { new Image().src = p; });
+let deck = [], lastPhoto = null;
+function nextPhoto() {
+  if (!deck.length) { deck = shuffle(DECK_PHOTOS); if (deck[deck.length - 1] === lastPhoto) deck.reverse(); }
+  return lastPhoto = deck.pop();
+}
+function showPhoto(caption, ms, then, src) {
+  const d = document.createElement('div');
+  d.className = 'snap';
+  d.innerHTML = `<figure style="--r:${(Math.random() * 8 - 4).toFixed(1)}deg"><img src="${src || nextPhoto()}" alt="Наше фото"><figcaption>${esc(caption)}</figcaption></figure><small>нажми, чтобы продолжить</small>`;
+  document.body.appendChild(d);
+  let done = false;
+  const go = () => { if (done) return; done = true; d.remove(); then(); };
+  d.onclick = go; later(go, ms);
+}
+
+/* ---------- старт ---------- */
+function intro() {
+  screen(`<section class="card stack">
+    ${ava(PHOTO_INTRO)}
+    <div><span class="tag">${esc(NAME)}, это тест только для тебя</span>
+    <h1>Насколько хорошо ты меня знаешь?</h1></div>
+    <p class="muted">30 вопросов про мои вкусы, привычки и странности.</p>
+    <ul class="rules">
+      <li><span>1</span><p><b>30 вопросов</b> — у каждого только один правильный ответ.</p></li>
+      <li><span>2</span><p><b>Ошиблась — вопрос вернётся.</b> Спрошу его ещё раз в конце.</p></li>
+      <li><span>3</span><p><b>В конце награда</b> — но только для той, кто дойдёт до финала.</p></li>
+    </ul>
+    <div><button class="btn" id="go">Начать</button></div>
+    ${MADE}
+  </section>`);
+  $('#go').onclick = startQuiz; skipFn = startQuiz;
+}
+
+/* ---------- 30 вопросов ---------- */
+const PRAISE = ['Верно!', 'Знаешь меня!', 'В точку!', 'Ага, правильно', 'Так и есть', 'Умница!', 'Моя девочка!'];
+const MISSES = ['Мимо! Спрошу ещё раз', 'Неа… вернёмся к этому', 'Ошибочка. Я всё запомню', 'Не угадала — вопрос вернётся'];
+let queue = [], doneCount = 0, retried = new Set();
+function startQuiz() { queue = QUESTIONS.map((_, i) => i); doneCount = 0; retried = new Set(); ask(); }
+function ask() {
+  if (!queue.length) return q31();
+  const qi = queue[0], [text, answers] = QUESTIONS[qi], right = answers[0], total = QUESTIONS.length;
+  screen(`<section class="card stack">
+    ${ava(lastPhoto || PHOTO_INTRO)}
+    <div class="qhead">Вопрос ${doneCount + 1} из ${total}${retried.has(qi) ? ' · второй шанс' : ''}</div>
+    <div class="bar"><i style="width:${doneCount / total * 100}%"></i></div>
+    <h2>${esc(text)}</h2>
+    <div class="opts">${shuffle(answers).map(a => `<button class="opt">${esc(a)}</button>`).join('')}</div>
+  </section>`);
+  const opts = $('.opts');
+  skipFn = () => { if (opts.classList.contains('lock')) return; queue.shift(); doneCount++; ask(); };
+  opts.onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    opts.classList.add('lock');
+    if (b.textContent === right) {
+      b.classList.add('ok');
+      queue.shift(); doneCount++;
+      later(() => showPhoto(pick(PRAISE), PHOTO_MS, ask), 350);
+    } else {
+      b.classList.add('bad');
+      retried.add(qi); queue.push(queue.shift());
+      later(() => showPhoto(pick(MISSES), PHOTO_MS + 300, ask, PHOTO_FAIL), 500);
+    }
+  };
+}
+
+/* ---------- вопрос 31 ---------- */
+let noCount = 0;
+function q31() {
+  screen(`<section class="card stack">
+    ${ava(PHOTO_Q31)}
+    <div><span class="tag">Вопрос 31 · неожиданный</span>
+    <h1>${esc(NAME)}, любишь ли ты своего парня?</h1></div>
+    <p class="muted">это ситуация «да или да», кстати</p>
+    <div class="love">
+      <button class="btn yes" id="y">Да!</button>
+      <button class="btn no" id="n">нет</button>
+    </div>
+    ${MADE}
+  </section>`);
+  $('#y').onclick = sure;
+  $('#n').onclick = err404; skipFn = sure;
+}
+function err404() {
+  noCount++;
+  const toStart = noCount >= NO_LIMIT;
+  if (toStart) noCount = 0;
+  const back = toStart ? intro : q31;
+  screen('');
+  const d = document.createElement('div');
+  d.className = 'e404';
+  let left = 7;
+  d.innerHTML = `<div><h1>404</h1><h3>Not Found — ответ «нет» не найден</h3>
+    <p>Запрошенный ответ не существует на этом сервере и никогда не существовал. Возможно, вы промахнулись мимо кнопки «Да».</p>
+    <code>${toStart
+      ? 'ERR_TOO_MANY_NO · love.exe завершился с ошибкой · весь прогресс теста удалён'
+      : `ERR_ANSWER_NOT_FOUND · предупреждение ${noCount} из ${NO_LIMIT} · ещё ${NO_LIMIT - noCount} «нет» — и тест начнётся заново`}</code>
+    <button id="back">${toStart ? 'Вернуться в начало' : 'Вернуться к вопросу'} (<span id="cd">${left}</span>)</button></div>`;
+  document.body.appendChild(d);
+  const tick = () => { left--; if (left <= 0) return back(); $('#cd').textContent = left; later(tick, 1000); };
+  later(tick, 1000);
+  $('#back').onclick = back; skipFn = back;
+}
+function sure() {
+  screen(`<section class="card stack">
+    ${ava(PHOTO_SURE)}
+    <div><span class="tag">Подтверждение</span>
+    <h1>Вы уверены?</h1></div>
+    <p class="muted">Это действие нельзя будет отменить.</p>
+    <div class="love" style="flex-direction:row;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="y">Да, уверена</button>
+      <button class="btn ghost" id="n">Нет</button>
+    </div>
+  </section>`);
+  $('#y').onclick = prove;
+  $('#n').onclick = q31; skipFn = prove;
+}
+function prove() {
+  screen('');
+  const d = document.createElement('div');
+  d.className = 'prove'; d.innerHTML = '<b>Докажи</b>';
+  document.body.appendChild(d);
+  later(() => maze(), 2600); skipFn = maze;
+}
+
+/* ---------- мини-игра 1: туннели ---------- */
+const LEVELS = [
+  { w: 46, pts: [[60,250],[200,250],[200,100],[400,100],[400,400],[600,400],[600,250],[740,250]] },
+  { w: 36, pts: [[60,60],[700,60],[700,180],[100,180],[100,300],[700,300],[700,430],[740,430]] },
+  { w: 28, pts: [[60,40],[760,40],[760,460],[40,460],[40,140],[640,140],[640,360],[160,360],[160,250],[400,250]] },
+];
+function maze() {
+  const W = 800, H = 500, R = 17;
+  let lvl = 0, active = false, busy = false, last = null, cur = null;
+  screen(`<section class="card stack">
+    <div><span class="tag">Испытание 1 из 3 · туннели</span>
+      <h2>Проведи курсор до сердца</h2></div>
+    <div class="dots" id="dots"></div>
+    <p class="muted">Нажми на зелёный <b>старт</b> и веди курсор по светлому туннелю. Заденешь стенку или выйдешь за поле — уровень начнётся заново.</p>
+    <p class="touchnote">С телефона туннели очень узкие — удобнее проходить с компьютера мышкой.</p>
+    <div class="mazewrap" id="mw"><canvas id="cv" width="${W * 2}" height="${H * 2}"></canvas></div>
+    <div class="status" id="st" aria-live="polite">Нажми на старт</div>
+  </section>`, 'mid');
+  const cv = $('#cv'), ctx = cv.getContext('2d'), st = $('#st'), mw = $('#mw');
+  ctx.scale(2, 2);
+  const say = (t, c) => { st.textContent = t; st.className = 'status ' + (c || ''); };
+  const L = () => LEVELS[lvl];
+  const start = () => L().pts[0], end = () => L().pts[L().pts.length - 1];
+  const d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  function dSeg(p, a, b) {
+    const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy;
+    let t = l ? ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l : 0; t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy);
+  }
+  function dPath(p) { const pts = L().pts; let m = 1e9; for (let i = 0; i < pts.length - 1; i++) m = Math.min(m, dSeg(p, pts[i], pts[i + 1])); return m; }
+  const inside = p => d2(p, start()) <= R || dPath(p) <= L().w / 2;
+  function dots(all) { $('#dots').innerHTML = LEVELS.map((_, i) => `<i class="${all || i < lvl ? 'on' : i === lvl ? 'cur' : ''}"></i>`).join(''); }
+  function draw() {
+    const { w, pts } = L();
+    ctx.fillStyle = '#3a1326'; ctx.fillRect(0, 0, W, H);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.strokeStyle = active ? '#fff7fa' : '#f4bccb'; ctx.lineWidth = w; ctx.stroke();
+    const s = start(), e = end();
+    ctx.fillStyle = '#2fbf83'; ctx.beginPath(); ctx.arc(s[0], s[1], R, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff4f8b'; ctx.beginPath(); ctx.arc(e[0], e[1], R, 0, 7); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.font = '15px sans-serif'; ctx.fillText('▶', s[0] + 1, s[1] + 1);
+    ctx.font = '18px sans-serif'; ctx.fillText('♥', e[0], e[1] + 1);
+    ctx.fillStyle = '#8ff0c4'; ctx.font = '800 14px Nunito,sans-serif'; ctx.fillText('старт', s[0], s[1] + R + 13);
+    if (active && cur) { ctx.fillStyle = '#e0246a'; ctx.beginPath(); ctx.arc(cur[0], cur[1], 4, 0, 7); ctx.fill(); }
+  }
+  function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+  function crash(msg) {
+    if (!active) return;
+    active = false; cur = null; draw();
+    say(msg + ' Уровень заново — жми на старт.', 'bad');
+    mw.classList.remove('hit'); void mw.offsetWidth; mw.classList.add('hit');
+  }
+  function win() {
+    active = false; cur = null; busy = true; draw();
+    const fin = lvl + 1 >= LEVELS.length;
+    say(fin ? 'Все туннели пройдены!' : `Уровень ${lvl + 1} пройден!`, 'ok');
+    if (fin) dots(true);
+    later(() => showPhoto(fin ? 'Туннели пройдены!' : `Уровень ${lvl + 1} — есть!`, PHOTO_LEVEL_MS, () => {
+      if (fin) return hangman();
+      lvl++; busy = false; dots(); draw();
+      say('Следующий туннель чуть уже. Жми на старт.', 'ok');
+    }), 350);
+  }
+  cv.onpointerdown = e => {
+    if (active || busy) return;
+    const p = pos(e);
+    if (d2(p, start()) <= R + 8) { active = true; last = p; cur = p; draw(); say(`Уровень ${lvl + 1} из ${LEVELS.length} — веди аккуратно…`); }
+  };
+  cv.onpointermove = e => {
+    if (!active) return;
+    const p = pos(e), n = Math.max(1, Math.ceil(d2(p, last) / 2));
+    for (let i = 1; i <= n; i++) {
+      const q = [last[0] + (p[0] - last[0]) * i / n, last[1] + (p[1] - last[1]) * i / n];
+      if (d2(q, end()) <= R && dPath(q) <= R) return win();
+      if (!inside(q)) return crash('Бум! Стенка.');
+    }
+    last = p; cur = p; draw();
+  };
+  cv.onpointerleave = () => crash('Ты вышла за поле.');
+  cv.onpointercancel = () => crash('Сбой касания.');
+  cv.onpointerup = e => { if (e.pointerType !== 'mouse') crash('Палец отрывать нельзя.'); };
+  skipFn = () => { if (!busy) win(); };
+  dots(); draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('#cv') === cv) draw(); });
+}
+
+/* ---------- мини-игра 2: виселица ---------- */
+function hangman() {
+  const ABC = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+  const word = HANGMAN_WORD.toUpperCase();
+  const used = new Set(); let wrong = 0, over = false;
+  screen(`<section class="card stack">
+    <div><span class="tag">Испытание 2 из 3 · виселица</span>
+    <h2>${esc(HANGMAN_QUESTION)}</h2></div>
+    <p class="muted">Угадывай слово по буквам. У тебя ${HANGMAN_LIVES} ошибок: с каждой собирается скелетик. Соберётся целиком — слово придётся угадывать заново.</p>
+    <div class="hang">
+      <svg viewBox="0 0 200 300" aria-hidden="true">
+        <g class="bone" data-b="1"><circle cx="100" cy="48" r="30"/><circle cx="89" cy="44" r="6"/><circle cx="111" cy="44" r="6"/><path d="M92 62h16M96 58v8M100 58v8M104 58v8"/></g>
+        <g class="bone" data-b="2"><path d="M100 80v92M72 100q28-14 56 0M68 120q32-14 64 0M72 140q28-12 56 0M78 158q22-10 44 0"/></g>
+        <g class="bone" data-b="3"><path d="M72 100L44 140L36 186M128 100L156 140L164 186M36 186l-8 10M36 186l2 12M164 186l8 10M164 186l-2 12"/></g>
+        <g class="bone" data-b="4"><path d="M74 176q26 26 52 0M74 176q-4 18 12 22M126 176q4 18-12 22"/></g>
+        <g class="bone" data-b="5"><path d="M86 198L78 246L80 286M114 198L122 246L120 286M80 286h-16M120 286h16"/></g>
+      </svg>
+      <div class="stack">
+        <div class="word" id="word"></div>
+        <div class="lives" id="lives"></div>
+        <div class="keys" id="keys">${ABC.map(c => `<button class="key" data-c="${c}">${c}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="status" id="st" aria-live="polite"></div>
+  </section>`, 'mid');
+  const st = $('#st');
+  function paint() {
+    $('#word').innerHTML = [...word].map(c => `<span>${used.has(c) ? c : ''}</span>`).join('');
+    $('#lives').innerHTML = `Ошибок: ${wrong} из ${HANGMAN_LIVES} <span class="muted">· осталось ${HANGMAN_LIVES - wrong}</span>`;
+    document.querySelectorAll('.bone').forEach(b => b.classList.toggle('on', +b.dataset.b <= wrong));
+  }
+  function guess(c) {
+    if (over || used.has(c) || !ABC.includes(c)) return;
+    used.add(c);
+    const k = $(`.key[data-c="${c}"]`); k.disabled = true;
+    if (word.includes(c)) { k.classList.add('hitk'); st.textContent = 'Есть такая буква!'; st.className = 'status ok'; }
+    else { wrong++; k.classList.add('miss'); st.textContent = 'Нет такой буквы…'; st.className = 'status bad'; }
+    paint();
+    if ([...word].every(l => used.has(l))) {
+      over = true; st.textContent = 'Именно. Встреча с тобой.'; st.className = 'status ok';
+      later(() => showPhoto('Встреча с тобой', PHOTO_LEVEL_MS + 400, finalGame), 900);
+    } else if (wrong >= HANGMAN_LIVES) {
+      over = true; st.textContent = 'Скелетик собран. Пробуем ещё раз…'; st.className = 'status bad';
+      later(hangman, 2400);
+    }
+  }
+  $('#keys').onclick = e => { const k = e.target.closest('.key'); if (k) guess(k.dataset.c); };
+  const onKey = e => { if (e.target.tagName === 'INPUT') return; if (e.ctrlKey || e.metaKey || e.altKey) return; guess(e.key.toUpperCase()); };
+  document.addEventListener('keydown', onKey);
+  cleanup = () => document.removeEventListener('keydown', onKey);
+  skipFn = finalGame;
+  paint();
+}
+
+/* ---------- мини-игра 3: 1000 ответов ---------- */
+const FAKES = ['нет','нет','нет','не знаю','возможно','потенциально','наверно','дат','конечно нет','скорее нет чем да',
+  'да нет','да нет наверное','да… шучу, нет','не-а','неа','ад','дв','до','ды','дя','lf','га','ноу','найн','не сегодня',
+  'может быть','подумаю','спроси позже','ну такое','хз','50/50','иногда','вряд ли','сомнительно','так себе',
+  'технически нет','в теории','по настроению','только по пятницам','когда кормит','смотря как себя ведёт',
+  'затрудняюсь ответить','без комментариев','надо подумать','нет, но да, но нет','почти','не уверена','ой всё',
+  'нет (шутка) (нет)','да?','дааа… нет','неть','no','nope','посмотрим','а надо?','частично','на 49%','это сложно'];
+function finalGame() {
+  const n = FINAL_COUNT, yes = Math.random() * n | 0;
+  let left = n;
+  const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+  const mv = () => `style="--x:${rnd(-9, 9)}px;--y:${rnd(-8, 8)}px;--r:${rnd(-5, 5)}deg;--t:${rnd(1.6, 4.2)}s;--dl:-${rnd(0, 4)}s"`;
+  const chips = Array.from({ length: n }, (_, i) => i === yes ? `<button class="chip" data-y="1" ${mv()}>да</button>` : `<button class="chip" ${mv()}>${esc(pick(FAKES))}</button>`).join('');
+  screen(`<section class="card stack">
+    <div><span class="tag">Испытание 3 из 3 · последний вопрос</span>
+      <h2>${esc(NAME)}, любишь ли ты своего парня?</h2></div>
+    <p class="muted">Здесь ${n} ответов. Правильный — только один. Неправильные исчезают, так что рано или поздно ты его найдёшь.</p>
+    <div class="lives">Осталось вариантов: <span id="left">${left}</span></div>
+    <div class="cloud" id="cloud">${chips}</div>
+  </section>`, 'wide');
+  $('#cloud').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c || c.classList.contains('gone')) return;
+    if (c.dataset.y) return reward();
+    c.classList.add('gone'); c.tabIndex = -1;
+    $('#left').textContent = --left;
+  };
+  skipFn = reward;
+}
+
+/* ---------- награда ---------- */
+function reward() {
+  screen(`<section class="card stack">
+    <div class="collage">${PHOTOS_REWARD.map(p => `<img src="${p}" alt="Наше фото">`).join('')}</div>
+    <div><span class="script">доказано!</span>
+    <h1>${esc(NAME)}, ты прошла всё. Я и не сомневался</h1></div>
+    <p class="muted">30 вопросов, туннели, скелетик и тысяча неправильных ответов — и ты всё равно нашла «да».</p>
+    <div class="coupon">
+      <div class="main"><small>Твоя награда</small><b>${esc(COUPON_TITLE)}</b>
+        <dl><dt>Кому:</dt><dd>${esc(NAME)}, самой любимой девушке</dd>
+        <dt>Исполняет:</dt><dd>твой парень</dd>
+        <dt>Срок действия:</dt><dd>бессрочно</dd></dl>
+        <p class="fine">${esc(COUPON_FINE)}</p></div>
+      <div class="stub">№ ${String(Math.random() * 9000 + 1000 | 0)} · ♥ · 1 ЖЕЛАНИЕ</div>
+    </div>
+    ${MADE}
+  </section>`);
+  const h = document.createElement('div'); h.className = 'hearts';
+  h.innerHTML = Array.from({ length: 26 }, () => `<i style="left:${Math.random() * 100}%;font-size:${14 + Math.random() * 26}px;animation-duration:${5 + Math.random() * 7}s;animation-delay:${-Math.random() * 10}s">♥</i>`).join('');
+  document.body.appendChild(h);
+}
+
+/* ---------- админка: вход по паролю, пропуск шагов ---------- */
+let admin = false;
+try { admin = sessionStorage.getItem('adm') === '1'; } catch (e) {}
+const adm = document.createElement('div'); adm.id = 'adm'; document.body.appendChild(adm);
+function renderAdmin() {
+  adm.innerHTML = admin
+    ? `<b>админ</b><button data-a="skip">Пропустить →</button><button data-a="intro">Старт</button><button data-a="quiz">Вопросы</button><button data-a="q31">В. 31</button><button data-a="maze">Туннели</button><button data-a="hangman">Виселица</button><button data-a="final">1000</button><button data-a="reward">Награда</button><button data-a="off">Выйти</button>`
+    : `<button class="lock" data-a="ask" aria-label="Вход для админа">•</button>`;
+}
+adm.onclick = e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a;
+  if (a === 'ask') {
+    adm.innerHTML = `<form><input type="password" placeholder="пароль" autocomplete="off" aria-label="Пароль админа"><button>ок</button></form>`;
+    const f = $('form', adm), inp = $('input', f); inp.focus();
+    f.onsubmit = ev => { ev.preventDefault(); if (inp.value === ADMIN_PASSWORD) { admin = true; try { sessionStorage.setItem('adm', '1'); } catch (e) {} } renderAdmin(); };
+    return;
+  }
+  if (a === 'off') { admin = false; try { sessionStorage.removeItem('adm'); } catch (e) {} return renderAdmin(); }
+  if (a === 'skip') { const s = $('.snap'); if (s) return s.click(); if (skipFn) skipFn(); return; }
+  ({ intro, quiz: startQuiz, q31, maze, hangman, final: finalGame, reward })[a]();
+};
+renderAdmin();
+intro();
+</script>
+</body>
+</html>
